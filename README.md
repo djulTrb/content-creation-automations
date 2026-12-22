@@ -1,5 +1,5 @@
 # content-creation-automations
-This repo contains two workflows: one for creating video using reddit stories, the other is for clipping long form content to shorts.. both use completely free tools
+This repo contains two workflows: one creates videos from Reddit stories, the other clips long-form content into Shorts. Both use completely free tools.
 Two powerful automation workflows for content creators who want to produce engaging videos without monthly subscription fees. Everything runs locally or uses free services with generous limits.
 
 ## Overview
@@ -7,6 +7,31 @@ Two powerful automation workflows for content creators who want to produce engag
 After spending countless hours hitting paywalls on automation tools, I built these workflows from scratch and I'm sharing them completely free. No contributions, modifications, or redistribution allowed—these are provided as-is for personal use.
 
 ---
+
+## How the pipelines fit together
+
+```mermaid
+flowchart LR
+    subgraph P1["Workflow 1: Story to video"]
+        Reddit["Reddit stories<br/>filtered by upvotes"] --> Sheets["Google Sheets<br/>story tracking"]
+        Sheets --> Groq["Groq LLMs<br/>quality validation"]
+        Groq --> Gemini1["Gemini<br/>script optimization"]
+        Gemini1 --> Scenes["Scene splitting"]
+        Scenes --> Flux["Cloudflare Flux Schnell<br/>scene images"]
+        Scenes --> Kokoro["Kokoro TTS (local)<br/>narration"]
+        Flux --> NCA1["NCA-toolkit<br/>render with subtitles"]
+        Kokoro --> NCA1
+        NCA1 --> Drive1["Google Drive<br/>ready-to-upload video"]
+    end
+    subgraph P2["Workflow 2: Long-form to Shorts"]
+        YT["YouTube video URL"] --> Whisper["Download + Groq Whisper<br/>timestamped transcript"]
+        Whisper --> Gemini2["Gemini<br/>viral moment detection<br/>3-5 clips"]
+        Gemini2 --> NCA2["NCA-toolkit<br/>cut, reframe 9:16,<br/>word-by-word captions"]
+        NCA2 --> Drive2["Google Drive<br/>finished Shorts"]
+    end
+    n8n["n8n orchestrates both workflows"] -.-> P1
+    n8n -.-> P2
+```
 
 ## Workflow #1: Story-To-Video Pipeline
 
